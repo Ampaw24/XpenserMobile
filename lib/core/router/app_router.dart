@@ -21,6 +21,7 @@ import 'package:expenser/views/settings/settings_screen.dart';
 import 'package:expenser/views/shell/app_shell.dart';
 import 'package:expenser/views/shell/widgets/animated_branch_container.dart';
 import 'package:expenser/views/splash/splash_screen.dart';
+import 'package:expenser/views/reports/reports_screen.dart';
 import 'package:expenser/views/transactions/add_edit_transaction_screen.dart';
 import 'package:expenser/views/transactions/transaction_list_screen.dart';
 import 'package:flutter/material.dart';
@@ -204,6 +205,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/notifications',
         builder: (_, __) => const NotificationHistoryScreen(),
       ),
+      GoRoute(path: '/reports', builder: (_, __) => const ReportsScreen()),
       GoRoute(path: '/savings', builder: (_, __) => const SavingsScreen()),
       GoRoute(
         path: '/savings/add',

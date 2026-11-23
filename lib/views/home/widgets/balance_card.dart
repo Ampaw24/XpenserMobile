@@ -153,7 +153,7 @@ class _BalanceCardState extends State<BalanceCard> {
         const Spacer(),
         if (widget.onAnalyticsTap != null)
           IconButton(
-            tooltip: 'Budgets',
+            tooltip: 'Reports',
             visualDensity: VisualDensity.compact,
             onPressed: widget.onAnalyticsTap,
             icon: HugeIcon(

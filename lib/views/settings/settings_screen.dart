@@ -111,6 +111,12 @@ class SettingsScreen extends ConsumerWidget {
                     //   onTap: () => _showTaxCalc(context),
                     // ),
                     SettingItem(
+                      icon: Icons.insert_chart_outlined_rounded,
+                      title: 'Reports',
+                      subtitle: 'Spending, budgets and savings reports',
+                      onTap: () => context.push('/reports'),
+                    ),
+                    SettingItem(
                       icon: Icons.savings_rounded,
                       title: 'Savings Goals',
                       subtitle: 'Track your savings goals',

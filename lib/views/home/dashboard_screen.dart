@@ -41,7 +41,7 @@ class DashboardScreen extends ConsumerWidget {
         monthlyExpense: insights.monthlyExpense,
         spendingTrendPercent:
             insights.previousMonthExpense > 0 ? insights.trendPercentage : null,
-        onAnalyticsTap: () => context.go('/shell/budgets'),
+        onAnalyticsTap: () => context.push('/reports'),
       ),
       SizedBox(height: context.rs(20)),
       QuickActionsRow(
