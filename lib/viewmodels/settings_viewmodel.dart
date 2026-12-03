@@ -8,6 +8,7 @@ import 'package:expenser/models/account_model.dart';
 import 'package:expenser/models/app_settings_model.dart';
 import 'package:expenser/models/budget_model.dart';
 import 'package:expenser/models/category_model.dart';
+import 'package:expenser/models/notification_record.dart';
 import 'package:expenser/models/recurring_rule_model.dart';
 import 'package:expenser/models/savings_goal_model.dart';
 import 'package:expenser/models/transaction_model.dart';
@@ -107,6 +108,13 @@ class SettingsNotifier extends Notifier<AppSettingsModel> {
     _save();
   }
 
+  /// Records that the server just confirmed the session.
+  Future<void> markSessionVerified(DateTime at) async {
+    if (!state.isLoggedIn) return;
+    state = state.copyWith(sessionVerifiedAt: at);
+    await _save();
+  }
+
   Future<void> markOnboardingComplete() async {
     state = state.copyWith(isFirstLaunch: false);
     await _save();
@@ -146,6 +154,7 @@ class SettingsNotifier extends Notifier<AppSettingsModel> {
       uid: uid ?? state.uid,
       userAvatarPath: photoUrl ?? state.userAvatarPath,
       preferredCurrency: hasLocale ? currencyCode : null,
+      sessionVerifiedAt: DateTime.now(),
     );
     next.countryCode = hasLocale ? countryCode : null;
     state = next;
@@ -187,7 +196,8 @@ class SettingsNotifier extends Notifier<AppSettingsModel> {
     }
   }
 
-  /// Clears all six user-data Hive boxes without touching app settings.
+  /// Clears every box holding the signed-in user's data, so nothing about
+  /// them stays on the device after sign-out. App preferences are kept.
   Future<void> _clearUserData() async {
     await HiveService.box<TransactionModel>(HiveService.transactions).clear();
     await HiveService.box<AccountModel>(HiveService.accounts).clear();
@@ -197,6 +207,10 @@ class SettingsNotifier extends Notifier<AppSettingsModel> {
     await HiveService.box<RecurringRuleModel>(
       HiveService.recurringRules,
     ).clear();
+    await HiveService.box<NotificationRecord>(
+      HiveService.notifications,
+    ).clear();
+    await HiveService.box<String>(HiveService.budgetOutbox).clear();
   }
 
   void _bumpSyncVersion() {

@@ -68,8 +68,8 @@ void main() {
   setUp(() async {
     dir = await Directory.systemTemp.createTemp('budget_sync');
     Hive.init(dir.path);
-    await Hive.openBox<BudgetModel>(HiveService.budgets);
-    await Hive.openBox<String>(HiveService.budgetOutbox);
+    await HiveService.openTestBox<BudgetModel>(HiveService.budgets);
+    await HiveService.openTestBox<String>(HiveService.budgetOutbox);
     remote = _FakeRemote();
     cache = BudgetRepository();
     outbox = BudgetOutboxRepository();

@@ -27,17 +27,25 @@ class FcmService {
   StreamSubscription<RemoteMessage>? _openedSub;
   StreamSubscription<String>? _tokenRefreshSub;
   Future<void>? _localInit;
+  String? _activeUid;
 
-  /// Call once after a successful login.
+  /// Starts push handling for [uid] after sign-in or a verified restored
+  /// session. Repeat calls for the same user are ignored.
   Future<void> initialize(String uid) async {
+    if (_activeUid == uid) return;
+    dispose();
+    _activeUid = uid;
     await ensureLocalNotificationsReady();
     await _requestPermission();
     await _registerToken(uid);
 
     // Token rotations — keep RTDB in sync.
-    _tokenRefreshSub = _fcm.onTokenRefresh.listen((token) {
-      _saveToken(uid, token);
-    });
+    _tokenRefreshSub = _fcm.onTokenRefresh.listen(
+      (token) => _saveToken(
+        uid,
+        token,
+      ).catchError((Object e) => debugPrint('FCM token refresh save: $e')),
+    );
 
     // Foreground: FCM does not show UI — we do it via local notifications.
     _foregroundSub = FirebaseMessaging.onMessage.listen(_onForeground);
@@ -50,12 +58,39 @@ class FcmService {
     if (initial != null) _handleTap(initial);
   }
 
-  /// Call on logout to stop listening and clean up.
+  /// Stops listening for push events.
   void dispose() {
+    _activeUid = null;
     _foregroundSub?.cancel();
     _openedSub?.cancel();
     _tokenRefreshSub?.cancel();
   }
+
+  /// Sign-out cleanup: stops listeners, unlinks this device's token from
+  /// [uid] so pushes for that account stop arriving here, rotates the token
+  /// and clears shown notifications. Remote steps are best effort; they fail
+  /// harmlessly when the account no longer exists.
+  Future<void> signOut(String? uid) async {
+    dispose();
+    try {
+      final token = await _fcm.getToken().timeout(_remoteTimeout);
+      if (uid != null && token != null) {
+        await UserProfileService()
+            .clearFcmToken(uid, token)
+            .timeout(_remoteTimeout);
+      }
+    } catch (e) {
+      debugPrint('FCM token unlink skipped: $e');
+    }
+    try {
+      await _fcm.deleteToken().timeout(_remoteTimeout);
+    } catch (e) {
+      debugPrint('FCM token delete skipped: $e');
+    }
+    await _localNotif.cancelAll();
+  }
+
+  static const _remoteTimeout = Duration(seconds: 5);
 
   /// Sets up local notifications once per app run. Safe to call before
   /// [initialize], e.g. when scheduling reminders on a restored session.
@@ -109,12 +144,9 @@ class FcmService {
     if (token != null) await _saveToken(uid, token);
   }
 
-  Future<void> _saveToken(String uid, String token) async {
-    await UserProfileService().updateFcmToken(uid, token);
-    debugPrint('════════════════════════════════════════');
-    debugPrint('FCM TOKEN: $token');
-    debugPrint('════════════════════════════════════════');
-  }
+  // Never log the token: it lets anyone holding it push to this device.
+  Future<void> _saveToken(String uid, String token) =>
+      UserProfileService().updateFcmToken(uid, token);
 
   // ---------------------------------------------------------------------------
 

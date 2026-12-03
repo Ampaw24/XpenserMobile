@@ -74,16 +74,18 @@ void main() {
   setUp(() async {
     dir = await Directory.systemTemp.createTemp('budget_test');
     Hive.init(dir.path);
-    await Hive.openBox<TransactionModel>(HiveService.transactions);
-    await Hive.openBox<AccountModel>(HiveService.accounts);
-    await Hive.openBox<CategoryModel>(HiveService.categories);
-    await Hive.openBox<BudgetModel>(HiveService.budgets);
-    await Hive.openBox<AppSettingsModel>(HiveService.settings);
-    await Hive.openBox<NotificationRecord>(HiveService.notifications);
-    await Hive.openBox<String>(HiveService.budgetOutbox);
+    await HiveService.openTestBox<TransactionModel>(HiveService.transactions);
+    await HiveService.openTestBox<AccountModel>(HiveService.accounts);
+    await HiveService.openTestBox<CategoryModel>(HiveService.categories);
+    await HiveService.openTestBox<BudgetModel>(HiveService.budgets);
+    await HiveService.openTestBox<AppSettingsModel>(HiveService.settings);
+    await HiveService.openTestBox<NotificationRecord>(
+      HiveService.notifications,
+    );
+    await HiveService.openTestBox<String>(HiveService.budgetOutbox);
 
     for (final a in [('acc-ghs', 'GHS'), ('acc-usd', 'USD')]) {
-      await Hive.box<AccountModel>(HiveService.accounts).put(
+      await HiveService.box<AccountModel>(HiveService.accounts).put(
         a.$1,
         AccountModel(
           id: a.$1,

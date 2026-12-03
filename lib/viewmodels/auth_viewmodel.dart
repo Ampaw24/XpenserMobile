@@ -24,6 +24,17 @@ final authServiceProvider = Provider<IAuthService>(
   (ref) => FirebaseAuthService(),
 );
 
+enum SessionEndReason {
+  /// The user chose to sign out.
+  signedOut,
+
+  /// The server rejected the session, or it went unverified for too long.
+  expired,
+}
+
+/// One-shot message for the login screen after a forced sign-out.
+final sessionNoticeProvider = StateProvider<String?>((_) => null);
+
 class AuthNotifier extends Notifier<AuthState> {
   late IAuthService _authService;
 
@@ -55,6 +66,7 @@ class AuthNotifier extends Notifier<AuthState> {
   }
 
   Future<void> login(String email, String password) async {
+    if (state.isLoading) return;
     state = state.copyWith(isLoading: true, errorMessage: null);
     final result = await _authService.signInWithEmailPassword(email, password);
     if (!result.isSuccess) {
@@ -79,18 +91,32 @@ class AuthNotifier extends Notifier<AuthState> {
   }
 
   Future<void> _completeSignIn(AuthResult result) async {
-    await ref
-        .read(settingsProvider.notifier)
-        .setLoggedIn(
-          true,
-          userName: result.userName!,
-          uid: result.uid,
-          photoUrl: result.photoUrl,
-          isNewUser: result.isNewUser,
-          countryCode: result.countryCode,
-          currencyCode: result.currencyCode,
-        );
-    await ref.read(fcmServiceProvider).initialize(result.uid!);
+    try {
+      await ref
+          .read(settingsProvider.notifier)
+          .setLoggedIn(
+            true,
+            userName: result.userName!,
+            uid: result.uid,
+            photoUrl: result.photoUrl,
+            isNewUser: result.isNewUser,
+            countryCode: result.countryCode,
+            currencyCode: result.currencyCode,
+          );
+    } catch (error) {
+      // Never leave a half-loaded session behind.
+      debugPrint('Sign-in data load failed: $error');
+      await endSession(SessionEndReason.signedOut);
+      state = state.copyWith(
+        errorMessage:
+            'Could not load your data. Check your connection and try again.',
+      );
+      return;
+    }
+    ref
+        .read(fcmServiceProvider)
+        .initialize(result.uid!)
+        .catchError((Object e) => debugPrint('Push setup failed: $e'));
     if (!result.isNewUser) _warnIfLocaleMissing(result.uid!);
     state = const AuthState();
   }
@@ -115,19 +141,45 @@ class AuthNotifier extends Notifier<AuthState> {
         .catchError((Object e) => debugPrint('Locale reminder failed: $e'));
   }
 
-  Future<void> logout() async {
+  Future<void> logout() => endSession(SessionEndReason.signedOut);
+
+  Future<void>? _ending;
+
+  /// The single way a session ends. Concurrent calls (e.g. the auth listener
+  /// reacting to this very sign-out) join the one already running.
+  Future<void> endSession(SessionEndReason reason) =>
+      _ending ??= _endSession(reason).whenComplete(() => _ending = null);
+
+  Future<void> _endSession(SessionEndReason reason) async {
     state = state.copyWith(isLoading: true, errorMessage: null);
+    final uid = ref.read(settingsProvider).uid;
     try {
-      ref.read(fcmServiceProvider).dispose();
-      await ref.read(savingsReminderServiceProvider).cancelAll();
-      await _authService.signOut();
-      await ref.read(settingsProvider.notifier).setLoggedIn(false);
-      state = const AuthState();
-    } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        errorMessage: 'Sign out failed. Please try again.',
+      // Remote cleanup needs the still-valid credentials, so it runs first.
+      await _bestEffort(
+        'push',
+        () => ref.read(fcmServiceProvider).signOut(uid),
       );
+      await _bestEffort(
+        'reminders',
+        () => ref.read(savingsReminderServiceProvider).cancelAll(),
+      );
+      await _bestEffort('auth', _authService.signOut);
+    } finally {
+      // Local data is wiped even when a remote step failed.
+      await ref.read(settingsProvider.notifier).setLoggedIn(false);
+      if (reason == SessionEndReason.expired) {
+        ref.read(sessionNoticeProvider.notifier).state =
+            'Your session has expired. Please sign in again.';
+      }
+      state = const AuthState();
+    }
+  }
+
+  Future<void> _bestEffort(String step, Future<void> Function() action) async {
+    try {
+      await action();
+    } catch (e) {
+      debugPrint('Sign-out step "$step" failed: $e');
     }
   }
 

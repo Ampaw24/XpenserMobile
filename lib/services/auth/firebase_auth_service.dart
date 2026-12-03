@@ -48,6 +48,7 @@ class FirebaseAuthService implements IAuthService {
       return AuthResult.failure(_firebaseErrorMessage(e, 'Google'));
     } catch (e) {
       debugPrint('Google sign-in error: $e');
+      await _abandonSignIn();
       return AuthResult.failure('Google sign-in failed. Please try again.');
     }
   }
@@ -91,6 +92,7 @@ class FirebaseAuthService implements IAuthService {
       );
     } catch (e) {
       debugPrint('Facebook sign-in error: $e');
+      await _abandonSignIn();
       return AuthResult.failure('Facebook sign-in failed. Please try again.');
     }
   }
@@ -139,8 +141,45 @@ class FirebaseAuthService implements IAuthService {
       case 'operation-not-allowed':
         return '$providerName sign-in is not enabled for this app.';
       default:
-        return e.message ?? '$providerName sign-in failed';
+        return '$providerName sign-in failed. Please try again.';
     }
+  }
+
+  /// Fixed messages per error code. Raw Firebase text is never shown, and
+  /// wrong-email and wrong-password read the same so sign-in can't be used
+  /// to discover which emails have accounts.
+  String _emailErrorMessage(
+    FirebaseAuthException e, {
+    required String fallback,
+  }) {
+    switch (e.code) {
+      case 'invalid-credential':
+      case 'wrong-password':
+      case 'user-not-found':
+        return 'Incorrect email or password.';
+      case 'invalid-email':
+        return 'Enter a valid email address.';
+      case 'user-disabled':
+        return 'This account has been disabled.';
+      case 'too-many-requests':
+        return 'Too many attempts. Wait a moment and try again.';
+      case 'network-request-failed':
+        return 'No internet connection. Check your network and try again.';
+      case 'email-already-in-use':
+        return 'An account already exists for this email. Try signing in.';
+      case 'weak-password':
+        return 'Choose a stronger password.';
+      default:
+        return fallback;
+    }
+  }
+
+  /// Signed in to Firebase but the profile step failed: don't leave a
+  /// Firebase session the app doesn't know about.
+  Future<void> _abandonSignIn() async {
+    try {
+      await _auth.signOut();
+    } catch (_) {}
   }
 
   @override
@@ -167,8 +206,12 @@ class FirebaseAuthService implements IAuthService {
         currencyCode: checked.profile.currencyCode,
       );
     } on FirebaseAuthException catch (e) {
-      return AuthResult.failure(e.message ?? 'Login failed');
+      await _abandonSignIn();
+      return AuthResult.failure(
+        _emailErrorMessage(e, fallback: 'Login failed. Please try again.'),
+      );
     } catch (_) {
+      await _abandonSignIn();
       return AuthResult.failure('Login failed. Please try again.');
     }
   }
@@ -200,16 +243,27 @@ class FirebaseAuthService implements IAuthService {
         currencyCode: checked.profile.currencyCode,
       );
     } on FirebaseAuthException catch (e) {
-      return AuthResult.failure(e.message ?? 'Registration failed');
+      await _abandonSignIn();
+      return AuthResult.failure(
+        _emailErrorMessage(
+          e,
+          fallback: 'Registration failed. Please try again.',
+        ),
+      );
     } catch (_) {
+      await _abandonSignIn();
       return AuthResult.failure('Registration failed. Please try again.');
     }
   }
 
+  /// Firebase sign-out always runs, even if a provider SDK fails.
   @override
   Future<void> signOut() async {
-    await Future.wait([_googleSignIn.signOut(), _facebookAuth.logOut()]);
-    await _auth.signOut();
+    try {
+      await Future.wait([_googleSignIn.signOut(), _facebookAuth.logOut()]);
+    } finally {
+      await _auth.signOut();
+    }
   }
 
   @override

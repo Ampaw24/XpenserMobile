@@ -27,13 +27,14 @@ class AppSettingsModelAdapter extends TypeAdapter<AppSettingsModel> {
       isLoggedIn: fields[7] as bool,
       uid: fields[8] as String?,
       countryCode: fields[9] as String?,
+      sessionVerifiedAt: fields[10] as DateTime?,
     );
   }
 
   @override
   void write(BinaryWriter writer, AppSettingsModel obj) {
     writer
-      ..writeByte(10)
+      ..writeByte(11)
       ..writeByte(0)
       ..write(obj.isDarkMode)
       ..writeByte(1)
@@ -53,7 +54,9 @@ class AppSettingsModelAdapter extends TypeAdapter<AppSettingsModel> {
       ..writeByte(8)
       ..write(obj.uid)
       ..writeByte(9)
-      ..write(obj.countryCode);
+      ..write(obj.countryCode)
+      ..writeByte(10)
+      ..write(obj.sessionVerifiedAt);
   }
 
   @override

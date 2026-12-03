@@ -49,6 +49,17 @@ class UserProfileService {
     await _profileRef(uid).update({'fcmToken': token});
   }
 
+  /// Removes [token] from the profile unless another device replaced it.
+  Future<void> clearFcmToken(String uid, String token) async {
+    final ref = _profileRef(uid).child('fcmToken');
+    final stored = await ref.get();
+    if (stored.value == token) await ref.remove();
+  }
+
+  /// Whether the profile node exists, asked of the server (not a cache).
+  Future<bool> exists(String uid) async =>
+      (await _profileRef(uid).get()).exists;
+
   Future<UserProfileModel?> get(String uid) async {
     final snap = await _profileRef(uid).get();
     if (!snap.exists || snap.value == null) return null;

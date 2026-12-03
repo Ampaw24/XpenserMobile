@@ -63,6 +63,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     } else {
       _entranceCtrl.forward();
     }
+    WidgetsBinding.instance.addPostFrameCallback((_) => _showSessionNotice());
+  }
+
+  /// Explains a forced sign-out once, then clears the notice.
+  void _showSessionNotice() {
+    final notice = ref.read(sessionNoticeProvider);
+    if (!mounted || notice == null) return;
+    ref.read(sessionNoticeProvider.notifier).state = null;
+    AppDialogs.showInfo(context, title: 'Signed out', message: notice);
   }
 
   @override

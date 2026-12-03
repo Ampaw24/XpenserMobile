@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:expenser/core/constants/branding.dart';
 import 'package:expenser/core/utils/widgets/brand_watermark_background.dart';
+import 'package:expenser/viewmodels/session_viewmodel.dart';
 import 'package:expenser/viewmodels/settings_viewmodel.dart';
 import 'package:expenser/views/splash/widgets/animated_brand_logo.dart';
 import 'package:flutter/material.dart';
@@ -42,9 +43,12 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
       end: Offset.zero,
     ).animate(sloganCurve);
 
-    _playIntro()
-        .then((_) => Future<void>.delayed(_sloganReadTime))
-        .then((_) => _navigateToNextScreen());
+    // The stored session is confirmed with the server while the intro plays,
+    // so a deleted or revoked account never reaches the app's data.
+    Future.wait([
+      _playIntro().then((_) => Future<void>.delayed(_sloganReadTime)),
+      ref.read(sessionGuardProvider).verify(force: true),
+    ]).whenComplete(_navigateToNextScreen);
   }
 
   Future<void> _playIntro() {

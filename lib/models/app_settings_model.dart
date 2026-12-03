@@ -36,6 +36,11 @@ class AppSettingsModel extends HiveObject {
   @HiveField(9)
   String? countryCode;
 
+  /// Last time the server confirmed the signed-in account still exists and
+  /// its session is valid. Bounds how long the app works offline unverified.
+  @HiveField(10)
+  DateTime? sessionVerifiedAt;
+
   AppSettingsModel({
     this.isDarkMode = false,
     this.preferredCurrency = 'GHS',
@@ -47,6 +52,7 @@ class AppSettingsModel extends HiveObject {
     this.isLoggedIn = false,
     this.uid,
     this.countryCode,
+    this.sessionVerifiedAt,
   });
 
   bool get hasLocale => countryCode != null;
@@ -64,6 +70,7 @@ class AppSettingsModel extends HiveObject {
     bool? isLoggedIn,
     String? uid,
     String? countryCode,
+    DateTime? sessionVerifiedAt,
   }) {
     return AppSettingsModel(
       isDarkMode: isDarkMode ?? this.isDarkMode,
@@ -76,6 +83,7 @@ class AppSettingsModel extends HiveObject {
       isLoggedIn: isLoggedIn ?? this.isLoggedIn,
       uid: uid ?? this.uid,
       countryCode: countryCode ?? this.countryCode,
+      sessionVerifiedAt: sessionVerifiedAt ?? this.sessionVerifiedAt,
     );
   }
 }

@@ -1,3 +1,4 @@
+import 'package:expenser/core/providers/sync_version_provider.dart';
 import 'package:expenser/data/repositories/notification_repository.dart';
 import 'package:expenser/models/notification_record.dart';
 import 'package:expenser/services/firebase_user_data_service.dart';
@@ -8,6 +9,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 class NotificationHistoryNotifier extends Notifier<List<NotificationRecord>> {
   @override
   List<NotificationRecord> build() {
+    // Rebuild from storage after sign-in/out so no other user's history lingers.
+    ref.watch(syncVersionProvider);
     return ref.read(notificationRepositoryProvider).getAll();
   }
 
