@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg"
+    android:padding="@dimen/widget_padding">
+
+    <LinearLayout
+        android:id="@+id/content"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="@dimen/widget_logo"
+                android:layout_height="@dimen/widget_logo"
+                android:importantForAccessibility="no"
+                android:src="@drawable/widget_logo" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/widget_gap"
+                android:layout_weight="1"
+                android:fontFamily="sans-serif-medium"
+                android:maxLines="1"
+                android:text="@string/widget_this_week"
+                android:textColor="@color/widget_mint_soft"
+                android:textSize="@dimen/widget_text_title" />
+
+            <TextView
+                android:id="@+id/week_change"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/widget_chip_good"
+                android:fontFamily="sans-serif-medium"
+                android:maxLines="1"
+                android:paddingStart="@dimen/widget_chip_padding_h"
+                android:paddingTop="@dimen/widget_chip_padding_v"
+                android:paddingEnd="@dimen/widget_chip_padding_h"
+                android:paddingBottom="@dimen/widget_chip_padding_v"
+                android:textColor="@color/widget_mint"
+                android:textSize="@dimen/widget_text_chip"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:maxLines="1"
+                    android:text="@string/widget_spent_so_far"
+                    android:textColor="@color/widget_text_secondary"
+                    android:textSize="@dimen/widget_text_label" />
+
+                <TextView
+                    android:id="@+id/week_total"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/widget_button_height"
+                    android:autoSizeMaxTextSize="@dimen/widget_text_amount"
+                    android:autoSizeMinTextSize="@dimen/widget_text_amount_min"
+                    android:autoSizeTextType="uniform"
+                    android:ellipsize="end"
+                    android:fontFamily="sans-serif"
+                    android:textStyle="bold"
+                    android:gravity="bottom|start"
+                    android:maxLines="1"
+                    android:textColor="@color/widget_text_primary"
+                    android:textSize="@dimen/widget_text_amount" />
+            </LinearLayout>
+
+            <ImageView
+                android:id="@+id/week_bars"
+                android:layout_width="@dimen/widget_bars_width"
+                android:layout_height="match_parent"
+                android:layout_marginStart="@dimen/widget_gap"
+                android:contentDescription="@string/widget_this_week"
+                android:scaleType="fitEnd" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/widget_button_height"
+            android:layout_marginTop="@dimen/widget_gap"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:id="@+id/btn_expense"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@drawable/widget_button_primary"
+                android:contentDescription="@string/widget_expense"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="@dimen/widget_icon"
+                    android:layout_height="@dimen/widget_icon"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_widget_minus" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/widget_gap_small"
+                    android:ellipsize="end"
+                    android:fontFamily="sans-serif-medium"
+                    android:maxLines="1"
+                    android:text="@string/widget_expense"
+                    android:textColor="@color/widget_spruce"
+                    android:textSize="@dimen/widget_text_button" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/btn_income"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="@dimen/widget_gap"
+                android:layout_weight="1"
+                android:background="@drawable/widget_button"
+                android:contentDescription="@string/widget_income"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="@dimen/widget_icon"
+                    android:layout_height="@dimen/widget_icon"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_widget_plus" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/widget_gap_small"
+                    android:ellipsize="end"
+                    android:fontFamily="sans-serif-medium"
+                    android:maxLines="1"
+                    android:text="@string/widget_income"
+                    android:textColor="@color/widget_text_primary"
+                    android:textSize="@dimen/widget_text_button" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/btn_transfer"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="@dimen/widget_gap"
+                android:layout_weight="1"
+                android:background="@drawable/widget_button"
+                android:contentDescription="@string/widget_transfer"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="@dimen/widget_icon"
+                    android:layout_height="@dimen/widget_icon"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_widget_transfer" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/widget_gap_small"
+                    android:ellipsize="end"
+                    android:fontFamily="sans-serif-medium"
+                    android:maxLines="1"
+                    android:text="@string/widget_transfer"
+                    android:textColor="@color/widget_text_primary"
+                    android:textSize="@dimen/widget_text_button" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+
+    <include layout="@layout/widget_signed_out" />
+</FrameLayout>

@@ -14,6 +14,13 @@ class RouteGuard {
 
   static const profileSetupPath = '/profile-setup';
 
+  /// Whether [path] is inside the signed-in app rather than splash, auth,
+  /// onboarding or profile setup.
+  static bool isAppPath(String path) =>
+      path != '/splash' &&
+      path != profileSetupPath &&
+      !_authPaths.contains(path);
+
   String? redirect(String path) {
     if (path == '/splash') return null;
 

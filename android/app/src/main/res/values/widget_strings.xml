@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_pulse_name">Spending Pulse</string>
+    <string name="widget_pulse_description">This week\'s spending with quick add buttons</string>
+    <string name="widget_today_name">Today\'s spending</string>
+    <string name="widget_today_description">What you\'ve spent today, with a 7-day trend</string>
+    <string name="widget_this_week">This week</string>
+    <string name="widget_today">Today</string>
+    <string name="widget_spent_so_far">Spent so far</string>
+    <string name="widget_spent">Spent</string>
+    <string name="widget_expense">Expense</string>
+    <string name="widget_income">Income</string>
+    <string name="widget_transfer">Transfer</string>
+    <string name="widget_add_expense">Add expense</string>
+    <string name="widget_signed_out">Open Xpenser to see your spending</string>
+    <string name="widget_no_spending">No spending yet</string>
+    <string name="widget_change_down">↓ %1$d%% vs last week</string>
+    <string name="widget_change_up">↑ %1$d%% vs last week</string>
+    <string name="widget_change_same">Same as last week</string>
+    <plurals name="widget_transactions">
+        <item quantity="one">%1$d transaction</item>
+        <item quantity="other">%1$d transactions</item>
+    </plurals>
+</resources>

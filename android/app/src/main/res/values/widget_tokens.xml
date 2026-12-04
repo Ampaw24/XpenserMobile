@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Design tokens for the Spending Pulse home screen widgets (AppBrand palette). -->
+<resources>
+    <color name="widget_surface_start">#F2122036</color>
+    <color name="widget_surface_end">#F21B1530</color>
+    <color name="widget_outline">#1FFFFFFF</color>
+    <color name="widget_mint">#2DD4BF</color>
+    <color name="widget_mint_light">#99F6E4</color>
+    <color name="widget_mint_soft">#5EEAD4</color>
+    <color name="widget_spruce">#042F2E</color>
+    <color name="widget_rose">#FB7185</color>
+    <color name="widget_text_primary">#F8FAFC</color>
+    <color name="widget_text_secondary">#99F8FAFC</color>
+    <color name="widget_text_muted">#80F8FAFC</color>
+    <color name="widget_button">#14FFFFFF</color>
+    <color name="widget_chip_good">#242DD4BF</color>
+    <color name="widget_chip_bad">#24FB7185</color>
+    <color name="widget_chip_neutral">#14FFFFFF</color>
+
+    <dimen name="widget_radius">24dp</dimen>
+    <dimen name="widget_padding">16dp</dimen>
+    <dimen name="widget_padding_small">14dp</dimen>
+    <dimen name="widget_logo">18dp</dimen>
+    <dimen name="widget_gap">8dp</dimen>
+    <dimen name="widget_gap_small">4dp</dimen>
+    <dimen name="widget_button_height">40dp</dimen>
+    <dimen name="widget_button_radius">13dp</dimen>
+    <dimen name="widget_add_button">38dp</dimen>
+    <dimen name="widget_icon">14dp</dimen>
+    <dimen name="widget_chip_radius">99dp</dimen>
+    <dimen name="widget_chip_padding_h">9dp</dimen>
+    <dimen name="widget_chip_padding_v">3dp</dimen>
+    <dimen name="widget_bars_width">150dp</dimen>
+    <dimen name="widget_bars_height">72dp</dimen>
+    <dimen name="widget_spark_width">130dp</dimen>
+    <dimen name="widget_spark_height">52dp</dimen>
+    <dimen name="widget_text_title">13sp</dimen>
+    <dimen name="widget_text_label">12sp</dimen>
+    <dimen name="widget_text_chip">11sp</dimen>
+    <dimen name="widget_text_button">13sp</dimen>
+    <dimen name="widget_text_amount">28sp</dimen>
+    <dimen name="widget_text_amount_small">24sp</dimen>
+    <dimen name="widget_text_amount_min">14sp</dimen>
+</resources>

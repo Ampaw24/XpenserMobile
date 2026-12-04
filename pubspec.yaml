@@ -67,6 +67,7 @@ dependencies:
   printing: ^5.15.1
   flutter_email_sender: ^11.2.0
   flutter_secure_storage: ^11.2.0
+  home_widget: ^0.10.0
 
 dev_dependencies:
   flutter_test:
